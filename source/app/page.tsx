@@ -1,5 +1,7 @@
 "use client";
 
+import { AirwayReference, MedicationReference, RhythmReference } from "./clinical-additions";
+
 import { useMemo, useState } from "react";
 
 type InputMode = "length" | "weight" | "bestGuess";
@@ -10,7 +12,7 @@ type ApgarTime = 1 | 5 | 10 | 15 | 20;
 type ApgarScores = Record<ApgarKey, number | null>;
 
 const zones = [
-  { key: "gray", label: "灰", minCm: 46.8, maxCm: 59.2, minKg: 3, maxKg: 5, estimate: 4, color: "#8f989b", ink: "#071c22", wash: "#e4e8e7", cuffed: "3.0", uncuffed: "2.5", depth: "9–10.5" },
+  { key: "gray", label: "灰", minCm: 46.8, maxCm: 59.2, minKg: 3, maxKg: 5, estimate: 4, color: "#8f989b", ink: "#071c22", wash: "#e4e8e7", cuffed: "3.0", uncuffed: "3.0–3.5", depth: "9–10.5" },
   { key: "pink", label: "粉紅", minCm: 59.2, maxCm: 66.9, minKg: 6, maxKg: 7, estimate: 6.5, color: "#ef8cab", ink: "#071c22", wash: "#f8e5eb", cuffed: "3.0", uncuffed: "3.5", depth: "10–10.5" },
   { key: "red", label: "紅", minCm: 66.9, maxCm: 74.2, minKg: 8, maxKg: 9, estimate: 8.5, color: "#df514d", ink: "#fff", wash: "#f6dfdc", cuffed: "3.0", uncuffed: "3.5", depth: "10.5–11" },
   { key: "purple", label: "紫", minCm: 74.2, maxCm: 83.8, minKg: 10, maxKg: 11, estimate: 10.5, color: "#76599e", ink: "#fff", wash: "#e8e2ef", cuffed: "3.5", uncuffed: "4.0", depth: "11–12" },
@@ -151,6 +153,7 @@ export default function Home() {
               <div><span>喉罩 LMA</span><b>{outsideColorRange ? "依器材 IFU" : lmaFor(workingWeight)}</b><small>尺寸</small></div>
             </div>
           </article>
+          <AirwayReference />
           <div className="zone-strip" aria-label="九色小兒尺位置">
             {zones.map((item, index) => <button key={item.key} className={zone.key === item.key ? "active" : ""} style={{ "--swatch": item.color, "--swatch-ink": item.ink } as React.CSSProperties} onClick={() => selectZone(index)} aria-label={"切換至" + item.label + "色區"}><b>{item.label}</b><small>{item.minKg}–{item.maxKg}</small></button>)}
           </div>
@@ -207,6 +210,8 @@ export default function Home() {
             </div>
             <p>所有計算均為教材速查值，須先確認適應症、濃度、途徑、上限、救護層級與地方 SOP；給藥前由第二人交叉核對。</p>
           </section>
+          <RhythmReference weight={workingWeight} />
+          <MedicationReference />
           <footer><b>避免過度通氣</b><p>手壓 BVM 以適度胸廓起伏為準；持續重評心率、氧合與呼氣末二氧化碳。</p></footer>
         </aside>
       </div>
