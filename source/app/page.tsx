@@ -1,4 +1,5 @@
 "use client";
+import GcsVerbalReference from "./gcs-reference";
 
 import { AirwayReference, MedicationReference, RhythmReference } from "./clinical-additions";
 
@@ -210,6 +211,7 @@ export default function Home() {
             </div>
             <p>所有計算均為教材速查值，須先確認適應症、濃度、途徑、上限、救護層級與地方 SOP；給藥前由第二人交叉核對。</p>
           </section>
+          <GcsVerbalReference compact />
           <RhythmReference weight={workingWeight} />
           <MedicationReference />
           <footer><b>避免過度通氣</b><p>手壓 BVM 以適度胸廓起伏為準；持續重評心率、氧合與呼氣末二氧化碳。</p></footer>
