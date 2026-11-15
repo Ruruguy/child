@@ -38,7 +38,7 @@ const categories = [
   ]},
   { title: "神經／代謝／毒物", source: "special", rows: [
     ["Midazolam", "癲癇重積之Benzodiazepine；本站原有PHPLS IM分段表。先查已給幾次、備妥通氣與抽吸；不可將IM、IN、IV劑量互換。"],
-    ["Dextrose｜葡萄糖", "低血糖依年齡與核定方案選濃度，先mg或g再換mL；不同濃度不累加。本站原有Rule 50，未列年齡不外推。"],
+    ["Dextrose｜葡萄糖", "低血糖依年齡與核定方案選濃度，先mg或g再換mL；不同濃度不累加。附註補充：新生兒（＜28日）給予 D10W 劑量為 2 mL/kg（0.2 g/kg＝200 mg/kg，緩慢靜脈推注；亦有指引列 2–4 mL/kg）；嬰兒（＜1歲）給予 D10W 5 mL/kg；幼兒 1–3 歲給予 D25W 2 mL/kg；青少年給予 D50W 1 mL/kg。本站原有 Rule 50，未列年齡不外推。依轄區 SOP 與醫囑執行。"],
     ["Insulin｜胰島素", "DKA治療需整合輸液、血鉀與血糖監測；單位是unit/kg/h，不是μg/kg/h。院前不自行快速矯正或給bolus。"],
     ["Naloxone｜納洛酮", "疑鴉片類中毒合併呼吸抑制時使用；先支持通氣。心停時不能延誤CPR／AED；途徑及製劑依SOP，持續觀察再鎮靜。"],
     ["Calcium／Sodium bicarbonate", "鈣劑與碳酸氫鈉不是小兒心停常規藥；只在特定電解質、毒物或其他明確適應症依流程使用。鈣鹽製劑不可等mL互換。"],
@@ -60,7 +60,59 @@ export function RhythmReference({ weight }: { weight: number }) {
 export function AirwayReference() {
   const [age, setAge] = useState(4);
   const a = airwayEstimate(age);
-  return <section className="clinical-extra airway-extra" aria-label="插管尺寸與深度補充"><h3>插管尺寸與口插深度｜年齡估算</h3><label>獨立設定實際年齡（2–8歲；不隨體重或分齡切換）<input type="number" min="2" max="8" step="1" value={age} onChange={e => { const v = Number(e.target.value); if (Number.isInteger(v) && v >= 2 && v <= 8) setAge(v); }} /></label><dl><div><dt>有囊 ETT ID＝年齡÷4＋3.5</dt><dd>{fmt(a.cuffed)} mm</dd></div><div><dt>無囊 ETT ID＝年齡÷4＋4</dt><dd>{fmt(a.uncuffed)} mm</dd></div><div><dt>口插深度＝年齡÷2＋12</dt><dd>{fmt(a.depth)} cm（唇部起算）</dd></div></dl><p className="clinical-note"><b>大觀念：</b>公式顯示未取整的估算值，備妥最接近的可用管徑及相鄰±0.5 mm；依管型IFU、聲門通過情況與漏氣調整。嬰兒、早產兒與新生兒應查專用孕週／體重表，不套此足歲公式；色帶與年齡結果有差異時，回到體型、器材標記與臨床確認。</p><p className="clinical-note">深度是起始估算，不代表已在正確位置；觀察聲門標記、雙側胸廓與呼吸音，以持續波形ETCO₂確認及監測，必要時影像確認尖端。移位、頭頸變動或轉送後重查；cuff以壓力計及IFU調整，不以固定充氣mL判斷。</p><a href={clinicalSources.sizing} target="_blank" rel="noreferrer">University of Toronto 管徑／深度公式 ↗</a>{" · "}<a href={clinicalSources.airway} target="_blank" rel="noreferrer">RCH 緊急氣道與位置確認 ↗</a></section>;
+  return (
+    <section className="airway-tape-card" aria-label="插管尺寸與深度補充">
+      <div className="airway-card-head">
+        <span className="airway-badge">AIRWAY SIZING / 年齡估算</span>
+        <h3>插管尺寸與口插深度｜年齡估算</h3>
+        <p>適用於 2–8 歲兒童；公式為未取整估算值，備妥最接近管徑及相鄰 ±0.5 mm。</p>
+      </div>
+      <div className="airway-slider-wrap">
+        <label htmlFor="airway-age-slider">
+          <span>獨立設定實際年齡（2–8 歲；不隨體重或分齡切換）</span>
+          <b>{age} <small>歲</small></b>
+        </label>
+        <input
+          id="airway-age-slider"
+          type="range"
+          min="2"
+          max="8"
+          step="1"
+          value={age}
+          onChange={(e) => setAge(Number(e.target.value))}
+        />
+        <div className="airway-scale" aria-hidden="true">
+          <span>2 歲</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8 歲</span>
+        </div>
+      </div>
+      <div className="airway-grid">
+        <div className="airway-item">
+          <span>有囊 ETT ID</span>
+          <b>{fmt(a.cuffed)}</b>
+          <small>mm（年齡÷4＋3.5）</small>
+        </div>
+        <div className="airway-item">
+          <span>無囊 ETT ID</span>
+          <b>{fmt(a.uncuffed)}</b>
+          <small>mm（年齡÷4＋4）</small>
+        </div>
+        <div className="airway-item">
+          <span>口插深度</span>
+          <b>{fmt(a.depth)}</b>
+          <small>cm 唇部起算（年齡÷2＋12）</small>
+        </div>
+      </div>
+      <div className="airway-guardrails">
+        <p><b>大觀念：</b>公式顯示未取整估算值，備妥最接近可用管徑及相鄰±0.5 mm；依管型IFU、聲門通過情況與漏氣調整。嬰兒、早產兒與新生兒應查專用孕週／體重表，不套此足歲公式；色帶與年齡結果有差異時，回到體型、器材標記與臨床確認。</p>
+        <p>深度是起始估算，不代表已在正確位置；觀察聲門標記、雙側胸廓與呼吸音，以持續波形ETCO₂確認及監測，必要時影像確認尖端。移位、頭頸變動或轉送後重查；cuff以壓力計及IFU調整，不以固定充氣mL判斷。</p>
+        <div className="airway-links">
+          <a href={clinicalSources.sizing} target="_blank" rel="noreferrer">University of Toronto 管徑／深度公式 ↗</a>
+          {" · "}
+          <a href={clinicalSources.airway} target="_blank" rel="noreferrer">RCH 緊急氣道與位置確認 ↗</a>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export function MedicationReference({ maternal = false }: { maternal?: boolean }) {

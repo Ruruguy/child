@@ -36,7 +36,7 @@ const vitals: Record<VitalKey, { label: string; age: string; heart: string; brea
 const lmaFor = (weight: number) => weight <= 5 ? "1" : weight <= 10 ? "1.5" : weight <= 20 ? "2" : weight <= 30 ? "2.5" : "3";
 
 const rule50: Record<VitalKey, { solution: string; mlKg: number | null; threshold: string; note: string }> = {
-  newborn: { solution: "D10W", mlKg: 2, threshold: "血糖＜45 mg/dL", note: "PHPLS 非創 v20260616 第48頁：＜28日，0.2 g/kg；依指定SOP" },
+  newborn: { solution: "D10W", mlKg: 2, threshold: "血糖＜45 mg/dL", note: "附註：新生兒（＜28日）給予 D10W 劑量為 2 mL/kg（0.2 g/kg＝200 mg/kg，慢速推注；PHPLS 非創 v20260616 第48頁）；依指定SOP與醫囑" },
   infant: { solution: "D10W", mlKg: 5, threshold: "血糖＜45 mg/dL", note: "Infant＜1 歲" },
   toddler: { solution: "D25W", mlKg: 2, threshold: "血糖＜60 mg/dL", note: "Toddler 1–3 歲" },
   preschool: { solution: "依地方 SOP", mlKg: null, threshold: "血糖＜60 mg/dL", note: "PHPLS 本頁未獨立列示濃度" },
@@ -124,7 +124,7 @@ export default function Home() {
       <header className="topbar">
         <div className="brand"><span>PEDS</span><i>/</i><b>TAPE</b><small>小兒尺 × 正常生命徵象</small></div>
         <div className="active-zone"><span style={{ background: zone.color }} />目前：{outsideColorRange ? "超出尺範圍" : zone.label + "色區"}</div>
-        <p>直式／橫式皆可閱讀｜實測體重與地方 SOP 優先</p>
+        <p>實測體重與地方 SOP 優先</p>
       </header>
       <div className="workspace">
         <section className="tape-panel">
@@ -185,7 +185,7 @@ export default function Home() {
           <div className="rule50-card">
             <div className="rule50-title"><b>RULE 50</b><span>低血糖處置速查</span></div>{vitalKey === "newborn" && <label><input type="checkbox" checked={confirmedNeonatalDays} onChange={e => setConfirmedNeonatalDays(e.target.checked)} />已確認出生未滿28日及本場採用方案</label>}{vitalKey === "teen" && <label><input type="checkbox" checked={confirmedPuberty} onChange={e => setConfirmedPuberty(e.target.checked)} />已確認符合教材青春期條件及地方SOP（不能只依大於10歲）</label>}
             <div className="rule50-main"><span>{selectedRule50.threshold}</span><b>{selectedRule50.solution}{selectedRule50.mlKg === null ? "" : ` · ${selectedRule50.mlKg} mL/kg`}</b><strong>{rule50Ml}</strong></div>
-            <p>{selectedRule50.note}｜只顯示目前年齡對應方案；4 歲至青春期前未列示時不自行外推｜依救護層級、醫療指導與地方 SOP 執行</p>
+            <p>{selectedRule50.note}｜只顯示目前年齡對應方案；4 歲至青春期前未列示時不自行外推｜附註：新生兒＜28日給予 D10W 2 mL/kg（慢速推注）｜依救護層級、醫療指導與地方 SOP 執行</p>
           </div>
           <div className="midazolam-card">
             <div><b>MIDAZOLAM</b><span>癲癇重積狀態｜IM 單次</span></div>
