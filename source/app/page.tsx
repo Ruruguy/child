@@ -124,7 +124,7 @@ export default function Home() {
       <header className="topbar">
         <div className="brand"><span>PEDS</span><i>/</i><b>TAPE</b><small>小兒尺 × 正常生命徵象</small></div>
         <div className="active-zone"><span style={{ background: zone.color }} />目前：{outsideColorRange ? "超出尺範圍" : zone.label + "色區"}</div>
-        <p>手機橫放滿版｜實測體重與地方 SOP 優先</p>
+        <p>直式／橫式皆可閱讀｜實測體重與地方 SOP 優先</p>
       </header>
       <div className="workspace">
         <section className="tape-panel">
