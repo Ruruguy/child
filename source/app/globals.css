@@ -67,3 +67,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 .vitals-panel .rule50-grid :is(span,b,em){font-size:14px}
 .vital-focus>div>span,.measure-value>span,.tape-note{font-size:13px;line-height:1.6}
 .portrait-note{display:none}
+
+.airway-slider-wrap select{width:100%;min-height:44px;background:white;color:#123c43;border:1px solid #64878a;border-radius:8px;padding:8px;font-size:16px}
+.airway-slider-wrap label span{font-size:14px;line-height:1.6}

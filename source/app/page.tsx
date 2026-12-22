@@ -73,6 +73,14 @@ export default function Home() {
   const zone = mode === "length" ? lengthZone : weightZone;
   const workingWeight = mode === "length" ? zone.estimate : activeWeight;
   const outsideColorRange = workingWeight < 3 || workingWeight > 36;
+  const patientKey = JSON.stringify([mode,workingWeight,vitalKey]);
+  const [lastPatient, setLastPatient] = useState(patientKey);
+  if (lastPatient !== patientKey) {
+    setLastPatient(patientKey);
+    setConfirmedNeonatalDays(false);
+    setConfirmedPuberty(false);
+  }
+
   const selectedVital = vitals[vitalKey];
   const glucoseAgeConfirmed = (vitalKey !== "newborn" || confirmedNeonatalDays) && (vitalKey !== "teen" || confirmedPuberty);
   const selectedRule50 = glucoseAgeConfirmed ? rule50[vitalKey] : {...rule50[vitalKey], mlKg: null, solution: "先確認年齡條件"};
@@ -108,9 +116,14 @@ export default function Home() {
     : guessBand === "young"
       ? { min: 1, max: 4, unit: "歲", formula: "2×（年齡＋5）", label: "1–4 歲" }
       : { min: 5, max: 14, unit: "歲", formula: "4×年齡", label: "5–14 歲" };
+  const syncGuess = (band: BestGuessBand, age: number) => {
+    setGuessAge(age);
+    selectVital(band === "infant" ? "infant" : age <= 3 ? "toddler" : age <= 5 ? "preschool" : age <= 10 ? "school" : "teen");
+    if (band !== "infant" && age <= 10) setAgeYears(age);
+  };
   const selectGuessBand = (band: BestGuessBand) => {
     setGuessBand(band);
-    setGuessAge(band === "infant" ? 6 : band === "young" ? 3 : 8);
+    syncGuess(band, band === "infant" ? 6 : band === "young" ? 3 : 8);
   };
   const currentApgar = apgarByTime[apgarTime];
   const apgarAnswered = Object.values(currentApgar).filter((value) => value !== null).length;
@@ -120,19 +133,19 @@ export default function Home() {
   const resetApgar = () => setApgarByTime((current) => ({ ...current, [apgarTime]: blankApgar() }));
 
   return (
-    <main className="app-shell" style={{ "--zone": zone.color, "--zone-ink": zone.ink, "--wash": zone.wash } as React.CSSProperties}>
+    <main className="app-shell" style={{ "--zone": outsideColorRange ? "#e2e8ea" : zone.color, "--zone-ink": outsideColorRange ? "#17363c" : zone.ink, "--wash": outsideColorRange ? "#eef2f3" : zone.wash } as React.CSSProperties}>
       <header className="topbar">
         <div className="brand"><span>PEDS</span><i>/</i><b>TAPE</b><small>小兒尺 × 正常生命徵象</small></div>
-        <div className="active-zone"><span style={{ background: zone.color }} />目前：{outsideColorRange ? "超出尺範圍" : zone.label + "色區"}</div>
+        <div className="active-zone"><span style={{ background: outsideColorRange ? "#bbb" : zone.color }} />目前：{outsideColorRange ? "超出尺範圍" : zone.label + "色區"}</div>
         <p>實測體重與地方 SOP 優先</p>
       </header>
       <div className="workspace">
         <section className="tape-panel">
           <div className="measure-bar">
             <div className="section-title"><span>01</span><div><b>小兒尺色區</b><small>調整身長或體重，自動切換色區</small></div></div>
-            <div className="mode-tabs"><button className={mode === "length" ? "active" : ""} onClick={() => setMode("length")}>身長</button><button className={mode === "weight" ? "active" : ""} onClick={() => setMode("weight")}>體重</button><button className={mode === "bestGuess" ? "active" : ""} onClick={() => setMode("bestGuess")}>Best Guess</button></div>
+            <div className="mode-tabs"><button className={mode === "length" ? "active" : ""} onClick={() => setMode("length")}>身長</button><button className={mode === "weight" ? "active" : ""} onClick={() => setMode("weight")}>體重</button><button className={mode === "bestGuess" ? "active" : ""} onClick={() => {setMode("bestGuess"); syncGuess(guessBand, guessAge);}}>Best Guess</button></div>
             <label className="measure-value" htmlFor="measure"><span>{mode === "length" ? "仰躺身長" : mode === "weight" ? "實測體重" : "年齡"}</span><b>{(mode === "length" ? length : mode === "weight" ? weight : guessAge).toFixed(mode === "bestGuess" ? 0 : 1)}<small>{mode === "length" ? "cm" : mode === "weight" ? "kg" : guessSettings.unit}</small></b></label>
-            <input id="measure" className="measure-range" type="range" min={mode === "length" ? 46.8 : mode === "weight" ? 1 : guessSettings.min} max={mode === "length" ? 143.2 : mode === "weight" ? 50 : guessSettings.max} step={mode === "length" ? .1 : mode === "weight" ? .5 : 1} value={mode === "length" ? length : mode === "weight" ? weight : guessAge} onChange={(e) => mode === "length" ? setLength(Number(e.target.value)) : mode === "weight" ? setWeight(Number(e.target.value)) : setGuessAge(Number(e.target.value))} />
+            <input id="measure" className="measure-range" type="range" min={mode === "length" ? 46.8 : mode === "weight" ? 1 : guessSettings.min} max={mode === "length" ? 143.2 : mode === "weight" ? 50 : guessSettings.max} step={mode === "length" ? .1 : mode === "weight" ? .5 : 1} value={mode === "length" ? length : mode === "weight" ? weight : guessAge} onChange={(e) => mode === "length" ? setLength(Number(e.target.value)) : mode === "weight" ? setWeight(Number(e.target.value)) : syncGuess(guessBand, Number(e.target.value))} />
           </div>
           {mode === "bestGuess" && <div className="best-guess-bar">
             <div className="guess-bands"><button className={guessBand === "infant" ? "active" : ""} onClick={() => selectGuessBand("infant")}>1–11 月</button><button className={guessBand === "young" ? "active" : ""} onClick={() => selectGuessBand("young")}>1–4 歲</button><button className={guessBand === "older" ? "active" : ""} onClick={() => selectGuessBand("older")}>5–14 歲</button></div>
@@ -154,9 +167,9 @@ export default function Home() {
               <div><span>喉罩 LMA</span><b>{outsideColorRange ? "依器材 IFU" : lmaFor(workingWeight)}</b><small>尺寸</small></div>
             </div>
           </article>
-          <AirwayReference />
+          <AirwayReference key={JSON.stringify([mode,workingWeight,vitalKey])} />
           <div className="zone-strip" aria-label="九色小兒尺位置">
-            {zones.map((item, index) => <button key={item.key} className={zone.key === item.key ? "active" : ""} style={{ "--swatch": item.color, "--swatch-ink": item.ink } as React.CSSProperties} onClick={() => selectZone(index)} aria-label={"切換至" + item.label + "色區"}><b>{item.label}</b><small>{item.minKg}–{item.maxKg}</small></button>)}
+            {zones.map((item, index) => <button key={item.key} className={!outsideColorRange && zone.key === item.key ? "active" : ""} style={{ "--swatch": item.color, "--swatch-ink": item.ink } as React.CSSProperties} onClick={() => selectZone(index)} aria-label={"切換至" + item.label + "色區"}><b>{item.label}</b><small>{item.minKg}–{item.maxKg}</small></button>)}
           </div>
           <div className="tape-note"><b>{mode === "bestGuess" ? "Best Guess 注意：" : "讀法："}</b>{mode === "bestGuess" ? "年齡公式僅供緊急備援估重，個體、族群與體型差異可造成誤差；新生兒、肥胖兒或體型明顯異常者尤其須謹慎。能量測時以實測體重或身長式工具優先。" : "仰躺、頭頂對齊尺端，沿身體拉到足跟讀取色區。色帶與器材尺寸只供初始估算，須依器材標示複核。"}</div>
         </section>
@@ -207,7 +220,7 @@ export default function Home() {
               <article><div><b>Epinephrine</b><span>過敏不穩定｜IM</span></div><strong>{doseText(anaphylaxisEpiMg)} mg</strong><small>0.01 mg/kg；每次最多 0.3 mg，必要時每 5–10 分鐘重複</small></article>
               <article><div><b>WHEEZING</b><span>下呼吸道哮鳴｜IH</span></div><strong>核准自備 MDI 2 噴</strong><small>每噴間隔 1 分鐘；DPI 依製劑裝載後吸入，不套用噴霧操作。霧化藥須先確認成分、mg/mL、每支容量與處方；未核對規格不以「半支」給藥</small></article>
               <article><div><b>Epinephrine</b><span>CROUP 哮吼｜IH</span></div><strong>{croupDose === null ? "4–5 歲：核對實際年齡" : `${doseText(croupDose)} mg`}</strong><small>0.5 mg/kg、不稀釋；PHPLS：＜4 歲上限 2.5 mg、＞4 歲上限 5 mg，4 歲整依 SOP／醫療指導</small></article>
-              <article><div><b>Epinephrine</b><span>嚴重 WHEEZING｜SC</span></div><strong>0.3–0.5 mg</strong><small>須先聯絡醫療指導；心臟病、高血壓、心律不整或 HR≥150／分禁用。不可與過敏 IM 或哮吼 IH 路徑混淆</small></article>
+              <article><div><b>Epinephrine</b><span>嚴重 WHEEZING｜SC</span></div><strong>限 PHPLS 指定情境，勿直接套用固定劑量</strong><small>須先聯絡醫療指導；心臟病、高血壓、心律不整或 HR≥150／分禁用。不可與過敏 IM 或哮吼 IH 路徑混淆</small></article>
             </div>
             <p>所有計算均為教材速查值，須先確認適應症、濃度、途徑、上限、救護層級與地方 SOP；給藥前由第二人交叉核對。</p>
           </section>

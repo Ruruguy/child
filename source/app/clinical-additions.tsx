@@ -58,8 +58,8 @@ export function RhythmReference({ weight }: { weight: number }) {
 }
 
 export function AirwayReference() {
-  const [age, setAge] = useState(4);
-  const a = airwayEstimate(age);
+  const [age, setAge] = useState<number | null>(null);
+  const a = age === null ? null : airwayEstimate(age);
   return (
     <section className="airway-tape-card" aria-label="插管尺寸與深度補充">
       <div className="airway-card-head">
@@ -70,35 +70,26 @@ export function AirwayReference() {
       <div className="airway-slider-wrap">
         <label htmlFor="airway-age-slider">
           <span>獨立設定實際年齡（2–8 歲；不隨體重或分齡切換）</span>
-          <b>{age} <small>歲</small></b>
         </label>
-        <input
-          id="airway-age-slider"
-          type="range"
-          min="2"
-          max="8"
-          step="1"
-          value={age}
-          onChange={(e) => setAge(Number(e.target.value))}
-        />
-        <div className="airway-scale" aria-hidden="true">
-          <span>2 歲</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8 歲</span>
-        </div>
+        <select id="airway-age-slider" value={age ?? ""} onChange={e => setAge(e.target.value ? Number(e.target.value) : null)}>
+          <option value="">請選實際足歲</option>
+          {[2,3,4,5,6,7,8].map(y => <option key={y} value={y}>{y} 歲</option>)}
+        </select>
       </div>
       <div className="airway-grid">
         <div className="airway-item">
           <span>有囊 ETT ID</span>
-          <b>{fmt(a.cuffed)}</b>
+          <b>{a ? fmt(a.cuffed) : "—"}</b>
           <small>mm（年齡÷4＋3.5）</small>
         </div>
         <div className="airway-item">
           <span>無囊 ETT ID</span>
-          <b>{fmt(a.uncuffed)}</b>
+          <b>{a ? fmt(a.uncuffed) : "—"}</b>
           <small>mm（年齡÷4＋4）</small>
         </div>
         <div className="airway-item">
           <span>口插深度</span>
-          <b>{fmt(a.depth)}</b>
+          <b>{a ? fmt(a.depth) : "—"}</b>
           <small>cm 唇部起算（年齡÷2＋12）</small>
         </div>
       </div>
