@@ -1,5 +1,6 @@
 "use client";
 import GcsVerbalReference from "./gcs-reference";
+import PwaRegister from "./pwa-register";
 
 import { AirwayReference, MedicationReference, RhythmReference } from "./clinical-additions";
 
@@ -31,6 +32,24 @@ const vitals: Record<VitalKey, { label: string; age: string; heart: string; brea
   preschool: { label: "學齡前", age: "約 4–5 歲", heart: "70–115", breathing: "20–25", pressure: "約 90/52", lowPressure: "SBP＜70＋(年齡×2)", tidalMin: 6, tidalMax: 8, tidalNote: "保護性通氣參考" },
   school: { label: "學齡", age: "約 6–10 歲", heart: "70–115", breathing: "15–25", pressure: "約 94/54–100/60", lowPressure: "SBP＜70＋(年齡×2)", tidalMin: 6, tidalMax: 8, tidalNote: "保護性通氣參考" },
   teen: { label: "青少年", age: "大於 10 歲", heart: "70–90", breathing: "15–20", pressure: "約 110/64", lowPressure: "SBP＜90", tidalMin: 6, tidalMax: 8, tidalNote: "保護性通氣參考" },
+};
+
+const vitalWeightRanges: Record<VitalKey, { min: number; max: number; label: string }> = {
+  newborn: { min: 1.5, max: 6.0, label: "約 1.5–6 kg" },
+  infant: { min: 3.0, max: 12.0, label: "約 3–12 kg" },
+  toddler: { min: 7.0, max: 18.0, label: "約 7–18 kg" },
+  preschool: { min: 12.0, max: 25.0, label: "約 12–25 kg" },
+  school: { min: 17.0, max: 45.0, label: "約 17–45 kg" },
+  teen: { min: 28.0, max: Infinity, label: "通常 ≥28 kg" },
+};
+
+const suggestVitalForWeight = (kg: number): VitalKey => {
+  if (kg < 5) return "newborn";
+  if (kg < 9.5) return "infant";
+  if (kg < 15.5) return "toddler";
+  if (kg < 20.5) return "preschool";
+  if (kg < 32) return "school";
+  return "teen";
 };
 
 const lmaFor = (weight: number) => weight <= 5 ? "1" : weight <= 10 ? "1.5" : weight <= 20 ? "2" : weight <= 30 ? "2.5" : "3";
@@ -82,6 +101,9 @@ export default function Home() {
   }
 
   const selectedVital = vitals[vitalKey];
+  const expectedWeightRange = vitalWeightRanges[vitalKey];
+  const weightAgeMismatch = workingWeight < expectedWeightRange.min || workingWeight > expectedWeightRange.max;
+  const suggestedVitalKey = suggestVitalForWeight(workingWeight);
   const glucoseAgeConfirmed = (vitalKey !== "newborn" || confirmedNeonatalDays) && (vitalKey !== "teen" || confirmedPuberty);
   const selectedRule50 = glucoseAgeConfirmed ? rule50[vitalKey] : {...rule50[vitalKey], mlKg: null, solution: "先確認年齡條件"};
   const tidalMl = `${Number((workingWeight * selectedVital.tidalMin).toFixed(1))}–${Number((workingWeight * selectedVital.tidalMax).toFixed(1))} mL`;
@@ -137,6 +159,7 @@ export default function Home() {
       <header className="topbar">
         <div className="brand"><span>PEDS</span><i>/</i><b>TAPE</b><small>小兒尺 × 正常生命徵象</small></div>
         <div className="active-zone"><span style={{ background: outsideColorRange ? "#bbb" : zone.color }} />目前：{outsideColorRange ? "超出尺範圍" : zone.label + "色區"}</div>
+        <PwaRegister />
         <p>實測體重與地方 SOP 優先</p>
       </header>
       <div className="workspace">
@@ -177,6 +200,19 @@ export default function Home() {
           <div className="section-title"><span>02</span><div><b>小兒尺對應速查</b><small>目前 {outsideColorRange ? "超出尺範圍" : zone.label + "色區"}｜計算用體重 {workingWeight.toFixed(1)} kg</small></div></div>
           <div className="mobile-weight-link"><b>{zone.label}色 · {workingWeight.toFixed(1)} kg</b><span>選擇實際年齡層後，下方數值會依目前體重計算</span></div>
           <div className="age-tabs">{(Object.keys(vitals) as VitalKey[]).map((key) => <button key={key} className={vitalKey === key ? "active" : ""} onClick={() => selectVital(key)}><b>{vitals[key].label}</b><small>{vitals[key].age}</small></button>)}</div>
+          {weightAgeMismatch && (
+            <div className="weight-age-alert" role="alert">
+              <div>
+                <b>⚠ 體重與年齡群組落差提醒</b>
+                <p>目前計算用體重為 <strong>{workingWeight.toFixed(1)} kg</strong>，但下方年齡層停在「<strong>{selectedVital.label}</strong>（{selectedVital.age}，常見 {expectedWeightRange.label}）」。請確認是否忘記切換，以免誤讀生命徵象或 Rule 50 濃度。</p>
+              </div>
+              {suggestedVitalKey !== vitalKey && (
+                <button type="button" onClick={() => selectVital(suggestedVitalKey)}>
+                  切換參考：{vitals[suggestedVitalKey].label}
+                </button>
+              )}
+            </div>
+          )}
           <div className="vital-focus"><div className="focus-age"><span>{selectedVital.label}</span><b>{selectedVital.age}</b></div><div><span>心率</span><b>{selectedVital.heart}</b><small>bpm</small></div><div><span>呼吸率</span><b>{selectedVital.breathing}</b><small>次／分</small></div><div className="pressure"><span>正常血壓平均值</span><b>{selectedVital.pressure}</b><small>低血壓警戒：{selectedVital.lowPressure} mmHg</small></div><div className="tidal"><span>潮氣量參考</span><b>{selectedVital.tidalMin}–{selectedVital.tidalMax} mL/kg</b><small>{tidalMl}｜{selectedVital.tidalNote}</small></div></div>
           <div className="formula-card">{formulaAge ? <><label htmlFor="age-years"><span>補充｜相對應年齡最低收縮壓公式</span><b>{ageYears} 歲</b></label><input id="age-years" type="range" min={formulaAge.min} max={formulaAge.max} step="1" value={ageYears} onChange={(e) => setAgeYears(Number(e.target.value))} /><p>SBP＜70＋(年齡×2)＝<b>＜{70 + ageYears * 2} mmHg</b></p></> : <><label><span>補充｜{selectedVital.label}低血壓警戒</span></label><p>最低收縮壓判定：<b>{selectedVital.lowPressure} mmHg</b></p></>}</div>
           {vitalKey === "newborn" && <section className="newborn-oxygen-card" aria-labelledby="newborn-oxygen-title">

@@ -70,3 +70,66 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 
 .airway-slider-wrap select{width:100%;min-height:44px;background:white;color:#123c43;border:1px solid #64878a;border-radius:8px;padding:8px;font-size:16px}
 .airway-slider-wrap label span{font-size:14px;line-height:1.6}
+
+/* Weight vs. Age mismatch safety alert & PWA install controls */
+.weight-age-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid #d97706;
+  background: #fffbeb;
+  color: #78350f;
+}
+.weight-age-alert b {
+  display: block;
+  font-size: 0.92rem;
+  color: #92400e;
+}
+.weight-age-alert p {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.weight-age-alert button {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 12px;
+  background: #b45309;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.weight-age-alert button:hover {
+  background: #92400e;
+}
+.pwa-install-btn {
+  border: 1px solid #f1d15d;
+  border-radius: 999px;
+  padding: 4px 11px;
+  background: #f1d15d;
+  color: #071c22;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pwa-install-btn:hover {
+  background: #fde68a;
+}
+.pwa-ready-badge {
+  border: 1px solid rgba(85, 155, 114, 0.7);
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: rgba(85, 155, 114, 0.16);
+  color: #a7f3d0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}

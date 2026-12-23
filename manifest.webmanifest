@@ -1,0 +1,31 @@
+{
+  "name": "PEDS/TAPE｜小兒尺與生命徵象",
+  "short_name": "小兒尺",
+  "description": "手機與桌面皆可離線使用的小兒尺、生命徵象、低血糖 Rule 50 與急救藥物速查工具。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071b21",
+  "theme_color": "#071b21",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
